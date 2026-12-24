@@ -8,8 +8,8 @@
 //
 // Public values only: the API URL, the server's public key and this build's app key.
 // The app secret never reaches this file or the build.
-import { createDanboru, fetchTransport, postgrestRoutes, SDK_VERSION } from '@danboru/web-sdk'
-import { createClient } from '@supabase/supabase-js'
+import { createDanboru, fetchTransport, postgrestRoutes } from '@danboru/web-sdk'
+import { createAccounts } from '@danboru/web-sdk/accounts'
 
 const PURPOSES = [
   {
@@ -20,9 +20,18 @@ const PURPOSES = [
   },
 ]
 
-export const EMPTY = { enabled: false, consent: 'unset', user: null, guest: false, email: null, account: null, achievements: null, busy: false, message: null }
+export const EMPTY = { enabled: false, consent: 'unset', user: null, guest: false, email: null, account: null, achievements: null, busy: false, message: null, methods: { magicLink: false, guest: false, providers: [], embedded: false } }
 
-export function createPlatform(env = {}, { appVersion = '0.1.0', window: win = globalThis.window } = {}) {
+// is the game running inside another page's frame (itch.io, an embed)?
+export function isEmbedded(win) {
+  try {
+    return !!win && win.top !== win.self
+  } catch {
+    return true // a cross-origin top window throws: that is a frame
+  }
+}
+
+export function createPlatform(env = {}, { appVersion = '0.1.0', window: win = globalThis.window, fetch: fetchImpl } = {}) {
   const url = env.VITE_GJ_API_URL
   const apiKey = env.VITE_GJ_API_KEY
   const appKey = env.VITE_GJ_APP_KEY
@@ -48,18 +57,15 @@ export function createPlatform(env = {}, { appVersion = '0.1.0', window: win = g
     denyConsent() {},
     signInGuest() {},
     signInEmail() {},
+    signInProvider() {},
     signOut() {},
     refreshAchievements() {},
     destroy() {},
   }
   if (!state.enabled) return api
 
-  // the Fujimi login (Supabase Auth on Metaru), kept apart from anything else on the page
-  const supabase = createClient(url, apiKey, {
-    auth: { storageKey: 'fallen.fujimi.auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
-  })
-  let session = null
   const Danboru = createDanboru() // one client per game, like every other collaborator
+  let accounts = null // created after init: a restored session calls setLogin/identify on the client at once
 
   Danboru.init({
     apiKey: appKey,
@@ -68,52 +74,50 @@ export function createPlatform(env = {}, { appVersion = '0.1.0', window: win = g
       endpoint: url,
       headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
       routes: postgrestRoutes({ appKey }),
-      accessToken: () => session?.access_token ?? null,
+      accessToken: () => (accounts ? accounts.accessToken() : null),
+      ...(fetchImpl ? { fetch: fetchImpl } : {}),
     }),
     consent: { purposes: PURPOSES, defaultPurpose: 'analytics', storagePurpose: 'analytics', noticeVersion: '2026-11-26' },
   })
+  // The player's sign-in is the SDK's own (0.7.0+): it signs in, links the game to the player's
+  // account and keeps this client in step (setLogin, identify, reset), so none of that is done here.
+  accounts = createAccounts({ apiUrl: url, apiKey, appKey, client: Danboru, buildVersion: appVersion, platformKey: 'web', ...(fetchImpl ? { fetch: fetchImpl } : {}) })
   const readConsent = () => set({ consent: Danboru.consent.get('analytics') })
   readConsent()
   const offConsent = Danboru.consent.onChange(readConsent)
 
-  // a session appeared (sign-in, guest start, the return from an email link, or a stored one)
-  let linkedFor = null
-  async function onSession(next, source) {
-    session = next
-    const user = next?.user ?? null
-    if (!user) {
-      if (linkedFor) Danboru.reset()
-      linkedFor = null
+  // the words shown to the player when a sign-in step fails (AccountsError.message is already a plain sentence)
+  const say = (e) => (e && e.hint && String(e.hint).startsWith('moderation:') ? 'This Fujimi account is restricted in Fallen.' : e?.message || 'Could not reach the Fujimi network. Your game is not affected.')
+
+  // fires after the game is linked to the account, and with null at sign-out
+  const offChange = accounts.onChange((player) => {
+    if (!player) {
       set({ user: null, guest: false, email: null, account: null, achievements: null })
       return
     }
-    set({ user: user.id, guest: !!user.is_anonymous, email: user.email ?? null })
-    if (linkedFor === user.id) return
-    linkedFor = user.id
-    Danboru.setLogin(user.id)
-    const link = await supabase.rpc('link_game', {
-      p_app_key: appKey,
-      p_source: source,
-      p_client: { sdk_version: SDK_VERSION, runtime: 'web', build_version: appVersion },
-    })
-    if (link.error) {
-      // a restricted account is refused here (moderation-and-grants.md); say so and stay signed out of the network
-      set({ message: /restricted/i.test(link.error.message) ? 'This Fujimi account is restricted in Fallen.' : 'Could not reach the Fujimi network. Your game is not affected.' })
-      return
-    }
-    // the Account id (one per studio pool) is the player id; the login id went to setLogin
-    const acc = await supabase.rpc('get_my_account', { p_app_key: appKey })
-    const accountId = acc.data?.account_id ?? link.data?.account_id ?? null
-    if (accountId) Danboru.identify(accountId)
-    set({ account: accountId ? { id: accountId, handle: acc.data?.handle ?? null } : null, message: null })
+    set({ user: player.loginId, guest: !!player.guest, email: player.email ?? null, account: { id: player.accountId, handle: player.handle }, message: null })
     api.refreshAchievements()
-  }
-
-  supabase.auth.getSession().then(({ data }) => onSession(data.session, 'login'))
-  const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
-    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') onSession(next, event === 'SIGNED_IN' && next?.user?.is_anonymous ? 'signup' : 'login')
-    else if (next) session = next // TOKEN_REFRESHED and friends: keep the newest token for events
   })
+
+  // on every page load: finish a provider / emailed-link return, then pick up a stored session, then learn
+  // which sign-in methods the server has switched on
+  accounts
+    .handleRedirect()
+    .catch((e) => set({ message: say(e) }))
+    .finally(() => {
+      const cur = accounts.current()
+      if (cur && !state.user) set({ user: cur.loginId, guest: !!cur.guest, email: cur.email ?? null, account: { id: cur.accountId, handle: cur.handle } })
+      if (cur) api.refreshAchievements()
+    })
+  accounts
+    .methods()
+    .then((m) => {
+      // Inside another site's frame (the itch.io page) a sign-in that leaves the page and comes back by
+      // an emailed link or a provider cannot return to the frame: only the guest start is offered there.
+      const embedded = isEmbedded(win)
+      set({ methods: { magicLink: !embedded && !!m.magicLink, guest: !!m.guest, providers: embedded ? [] : m.providers || [], embedded } })
+    })
+    .catch(() => {})
 
   // the game's own events, in the names declared in metaru/catalogue.mjs
   api.attach = (game, events) => {
@@ -148,35 +152,32 @@ export function createPlatform(env = {}, { appVersion = '0.1.0', window: win = g
     set({ busy: true, message: null })
     try {
       await fn()
-    } catch {
-      set({ message: 'Could not reach the Fujimi network. Your game is not affected.' })
+    } catch (e) {
+      set({ message: say(e) })
     } finally {
       set({ busy: false })
     }
   }
-  api.signInGuest = () =>
-    busy(async () => {
-      const { error } = await supabase.auth.signInAnonymously()
-      if (error) set({ message: error.message })
-    })
-  // a guest keeps their account and gets an email added; a signed-out player gets a sign-in link
+  const back = () => win.location.origin + win.location.pathname
+  api.signInGuest = () => busy(() => accounts.signInAsGuest())
+  // an emailed sign-in link; a guest's progress comes along (the SDK brings it)
   api.signInEmail = (email) =>
     busy(async () => {
-      const back = win.location.origin + win.location.pathname
-      const { error } = state.guest
-        ? await supabase.auth.updateUser({ email }, { emailRedirectTo: back })
-        : await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: back } })
-      set({ message: error ? error.message : `Check ${email} for a link from Fujimi.` })
+      const r = await accounts.sendMagicLink(email, { redirectTo: back() })
+      if (r.status === 'check_email') set({ message: `Check ${email} for a link from Fujimi.` })
     })
-  api.signOut = () => busy(() => supabase.auth.signOut())
+  // a provider the server has switched on (google, apple, discord, azure): leaves the page and returns to it
+  api.signInProvider = (provider) => busy(() => accounts.signInWithProvider(provider, { redirectTo: back() }))
+  api.signOut = () => busy(() => accounts.signOut())
   api.refreshAchievements = async () => {
-    if (!session) return
+    if (!accounts.current()) return
     const list = await Danboru.achievements.list()
     if (list) set({ achievements: list })
   }
   api.destroy = () => {
     offConsent()
-    sub?.subscription?.unsubscribe()
+    offChange()
+    accounts.destroy()
     Danboru.destroy()
   }
   return api

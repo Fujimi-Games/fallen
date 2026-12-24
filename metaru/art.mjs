@@ -97,7 +97,9 @@ export const GLYPHS = {
   logspiral: () => stroke(lib('logspiral', 200)),
   levy: () => stroke(lib('levy', 190), INK, 2),
   arrowhead: () => stroke(lib('arrowhead', 190), INK, 2.5),
-  hilbert: () => stroke(lib('hilbert', 180), INK, 2.5),
+  // order 5, drawn fine: a dense maze texture. At orders 2 and 3 the square hooks read as a symbol
+  // nobody wants on a store page, so the public picture never shows the coarse curve.
+  hilbert: () => stroke(path(curveSamples('hilbert', { iter: 5 }, 2400, 180), false), INK, 1.4),
 }
 // melee wires that share a curve with a muzzle trait are drawn thicker, in a ring of three
 for (const k of ['limacon', 'epicycloid', 'hypocycloid', 'koch', 'dragon']) GLYPHS['melee_' + k] = () => radial(3, (a) => `<g transform="rotate(${(a * 180) / Math.PI} ${C} ${C}) translate(${C} ${C}) scale(0.62) translate(${-C} ${-C})">${GLYPHS[k]()}</g>`)

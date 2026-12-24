@@ -26,13 +26,13 @@ test('every curve gives a finite, unit-normalised table', () => {
   }
 })
 
-test('melee wires from curves stay under 130 links and the chain has no gaps wider than its circles', () => {
+test('melee wires from curves stay under 130 links (270 for the fine Hilbert and dragon) and the chain has no gaps wider than its circles', () => {
   for (const k of CURVE_WIRES) {
     for (let s = 1; s <= 6; s++) {
       const p = MELEE[k].make(mulberry32(s * 11))
       const out = []
       MELEE[k].shapes(p, { t: 1, tauOn: 1, ox: 270, oy: 400, base: 0, al: 1, stage: 2, scale: 1 }, out)
-      assert.ok(out.length > 20 && out.length <= 130 * p.sym, `${k} links ${out.length}`)
+      assert.ok(out.length > 20 && out.length <= (k === 'hilbert' || k === 'dragon' ? 270 : 130) * p.sym, `${k} links ${out.length}`)
       for (let i = 1; i < out.length; i++) {
         if (out[i].ch !== out[i - 1].ch) continue
         const d = Math.hypot(out[i].x - out[i - 1].x, out[i].y - out[i - 1].y)

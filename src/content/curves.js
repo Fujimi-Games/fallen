@@ -196,7 +196,7 @@ export const CURVES = {
     noun: 'Labyrinth',
     fractal: true,
     closed: false,
-    make: (r) => ({ iter: pickOf(r, [2, 3]) }),
+    make: () => ({ iter: 4 }), // order 4+: the coarse orders 2-3 read as hooked squares
     table: (p) => resample(turtle({ axiom: 'A', rules: { A: '+BF-AFA-FB+', B: '-AF+BFB+FA-' }, angle: Math.PI / 2, iter: p.iter, draw: 'F' }), false),
     tex: (p) => `space-filling, order ${p.iter}`,
     beat: () => 4,

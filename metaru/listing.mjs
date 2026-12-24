@@ -4,8 +4,16 @@
 // Source: the Fujimi site's data/games.json has no entry for Fallen (checked
 // 2026-11-26), so every line below is taken from the game itself: the menu, the
 // Record and Dossier panels, ARCHITECTURE.md and src/content. The media in
-// metaru/store/ are captured from the running game by metaru/capture.mjs.
-// Links are left out: the game has no public store, itch.io or website page yet.
+// metaru/store/ are the itch kit's cover and four of its screenshots (itch/), which show the game as
+// a player sees it: real play by keyboard input only, a production build, nothing forced. There is
+// no video: the earlier one was filmed with the player made invulnerable and the boss damaged from
+// outside, so it was removed (2026-12-23); add the kit's trailer once the owner has approved it.
+// Links: the itch.io link is added only once that page is public (see ITCH_URL below).
+// The itch.io page. It goes into the store page only when it is public: until then the link would
+// lead to a 404. Publish the production manifest with FALLEN_ITCH_PUBLIC=1 once the page is live.
+export const ITCH_URL = 'https://fujimi-studio.itch.io/fallen'
+const itchPublic = typeof process !== 'undefined' && process.env?.FALLEN_ITCH_PUBLIC === '1'
+
 export const LISTING = {
   pitch: 'A boss-rush shooter where every boss is built from mathematical curves, checked for fairness before you meet it, and leaves you one of its traits when it falls.',
   status: 'In development',
@@ -29,6 +37,6 @@ export const LISTING = {
   tags: ['roguelite'],
   platforms: ['web'],
   cover: 'store/cover.jpg',
-  screenshots: ['store/assault.jpg', 'store/purified.jpg', 'store/boss_intro.jpg', 'store/boss_down.jpg'],
-  video: { file: 'store/trailer.mp4' },
+  screenshots: ['store/dense.jpg', 'store/spots.jpg', 'store/fury.jpg', 'store/inherit.jpg'],
+  ...(itchPublic ? { links: { itch: ITCH_URL } } : {}),
 }

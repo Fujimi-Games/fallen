@@ -1,12 +1,14 @@
 import { useState } from 'react'
 
-// The consent prompt. [LEGAL REVIEW] the wording is a placeholder for counsel to replace;
+const PROVIDER_NAMES = { google: 'Google', apple: 'Apple', discord: 'Discord', azure: 'Microsoft' }
+
+// The consent prompt (wording approved by the owner, 2026-12-24);
 // nothing is sent until the player chooses, and Decline sends nothing at all.
 export function ConsentBanner({ platform }) {
   return (
     <div className="consent" role="dialog" aria-label="Play statistics">
       <p>
-        Share anonymous play statistics with Fujimi? They count runs, bosses and hits, so achievements on your Fujimi account can unlock and the game can be tuned. No name or email is sent with them.
+        Share play statistics with Fujimi? They count runs, bosses and hits, so achievements on your Fujimi account can unlock and we can tune the game. We don&apos;t send your name or email with them.
       </p>
       <div className="row">
         <button className="ghost" onClick={() => platform.grantConsent()}>
@@ -20,7 +22,8 @@ export function ConsentBanner({ platform }) {
   )
 }
 
-// The Fujimi account: guest or email sign-in, and this game's achievements.
+// The Fujimi account: guest, emailed-link or provider sign-in (only what the server has switched
+// on), and this game's achievements.
 export function Network({ net, platform }) {
   const [email, setEmail] = useState('')
   const list = net.achievements || []
@@ -39,7 +42,7 @@ export function Network({ net, platform }) {
             {net.guest ? 'Playing as a guest.' : `Signed in${net.email ? ` as ${net.email}` : ''}.`}
             {net.account?.handle ? ` Handle ${net.account.handle}.` : ''}
           </p>
-          {net.guest && (
+          {net.guest && net.methods.magicLink && (
             <form className="email" onSubmit={submit}>
               <input type="email" placeholder="email to keep this account" value={email} onChange={(e) => setEmail(e.target.value)} />
               <button className="link" disabled={net.busy}>
@@ -65,17 +68,27 @@ export function Network({ net, platform }) {
       ) : (
         <>
           <p className="fine">Sign in to keep your achievements on your Fujimi account, across Fujimi games.</p>
-          <button className="ghost" onClick={() => platform.signInGuest()} disabled={net.busy}>
-            Play as guest
-          </button>
-          <form className="email" onSubmit={submit}>
-            <input type="email" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button className="link" disabled={net.busy}>
-              send sign-in link
+          {net.methods.guest && (
+            <button className="ghost" onClick={() => platform.signInGuest()} disabled={net.busy}>
+              Play as guest
             </button>
-          </form>
+          )}
+          {net.methods.providers.map((p) => (
+            <button key={p} className="ghost" onClick={() => platform.signInProvider(p)} disabled={net.busy}>
+              Continue with {PROVIDER_NAMES[p] ?? p}
+            </button>
+          ))}
+          {net.methods.magicLink && (
+            <form className="email" onSubmit={submit}>
+              <input type="email" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <button className="link" disabled={net.busy}>
+                send sign-in link
+              </button>
+            </form>
+          )}
         </>
       )}
+      {!net.user && net.methods.embedded && <p className="fine">Email and Discord sign-in work on the Fujimi site; here you can play as a guest.</p>}
       {net.message && <p className="fine">{net.message}</p>}
       <p className="fine">
         Play statistics: {net.consent === 'granted' ? 'shared' : net.consent === 'unset' ? 'not chosen' : 'not shared'} ·{' '}

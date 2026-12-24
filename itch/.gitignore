@@ -1,0 +1,5 @@
+raw/clip/
+video/frames/
+build/
+node_modules/
+capture-build/

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Fallen itch.io art</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* Fallen's own look: indigo paper, ivory linework, gold for the player, rust and red for what hurts. No glow. */
+  :root { --bg:#0b1424; --paper:#121f38; --ink:#ece3cb; --dim:rgba(236,227,203,.62); --faint:rgba(236,227,203,.3); --line:rgba(236,227,203,.16); --gold:#d6b26c; --rust:#c65c42; --red:#d03a32; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, #14233e 0%, var(--bg) 72%); color: var(--ink); font-family: "Cormorant Garamond", Georgia, serif; }
+  #stage svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .abs { position: absolute; }
+  .eyebrow { font: 600 22px/1 "Cormorant Garamond", serif; letter-spacing: .46em; text-transform: uppercase; color: var(--gold); }
+  .head { font: 500 86px/1.06 "Cormorant Garamond", serif; color: var(--ink); }
+  .head em { font-style: italic; font-weight: 500; color: var(--gold); }
+  .rule { height: 1px; background: linear-gradient(90deg, var(--faint), transparent); }
+  .body { font: italic 400 36px/1.4 "Cormorant Garamond", serif; color: var(--dim); }
+  .brand { font: 500 30px/1 "Cormorant Garamond", serif; letter-spacing: .5em; color: var(--ink); }
+  .brand small { font: 400 17px/1 "DM Mono", monospace; letter-spacing: .24em; color: var(--faint); margin-left: 18px; }
+  /* the game, in a thin ivory frame with corner ticks */
+  .frame { position: absolute; overflow: hidden; background: var(--bg); border: 1px solid rgba(236,227,203,.7); }
+  .frame img { position: absolute; display: block; }
+  .tick { position: absolute; width: 14px; height: 14px; border-color: var(--gold); border-style: solid; border-width: 0; }
+  .t1 { border-top-width: 2px; border-left-width: 2px; } .t2 { border-top-width: 2px; border-right-width: 2px; }
+  .t3 { border-bottom-width: 2px; border-left-width: 2px; } .t4 { border-bottom-width: 2px; border-right-width: 2px; }
+  .title { font-weight: 500; text-align: center; color: var(--ink); }
+  .sub { font-weight: 500; text-align: center; color: var(--gold); letter-spacing: .5em; text-transform: uppercase; }
+  .tag { text-align: center; font-style: italic; color: var(--ink); }
+  .tag em { color: var(--gold); }
+  .chips { display: flex; gap: 14px; justify-content: center; }
+  .chip { font: 500 19px/1 "Cormorant Garamond", serif; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(214,178,108,.55); padding: 13px 22px 13px 28px; background: rgba(11,20,36,.5); }
+  .cap { position: absolute; left: 0; right: 0; text-align: center; font: 500 64px/1.1 "Cormorant Garamond", serif; color: var(--ink); }
+  .cap em { font-style: italic; color: var(--gold); }
+  .cap.red { color: var(--red); letter-spacing: .3em; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const Q = new URLSearchParams(location.search)
+const scene = Q.get('scene') || 'cover'
+const W = +Q.get('w') || 1920, H = +Q.get('h') || 1080
+const stage = document.getElementById('stage')
+stage.style.width = W + 'px'; stage.style.height = H + 'px'
+const $ = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild }
+const add = (html, css = {}) => { const e = $(html); Object.assign(e.style, css); stage.appendChild(e); return e }
+
+/* ---- the star chart: concentric circles, a dotted axis, a ring of dots, a few small suns (as the game's menu) ---- */
+function chart(opts = {}) {
+  const { cx = W / 2, cy = H / 2, scale = 1, opacity = 1 } = opts
+  const ring = Array.from({ length: 72 }, (_, i) => (i / 72) * Math.PI * 2)
+  const circles = [[0, 0, 150], [0, 0, 232], [0, 0, 330], [0, 0, 460], [0, 0, 620], [0, 0, 820]]
+  let g = `<g transform="translate(${cx} ${cy}) scale(${scale})" opacity="${opacity}" fill="none" stroke="#ece3cb">`
+  circles.forEach(([x, y, r], i) => { g += `<circle cx="${x}" cy="${y}" r="${r}" stroke-opacity="${0.34 - i * 0.04}" stroke-width="1.2"/>` })
+  g += `<line x1="0" y1="-1100" x2="0" y2="1100" stroke-dasharray="2 10" stroke-opacity=".3"/><line x1="-1700" y1="0" x2="1700" y2="0" stroke-dasharray="2 10" stroke-opacity=".18"/>`
+  g += ring.map((a) => `<circle cx="${(Math.cos(a) * 290).toFixed(1)}" cy="${(Math.sin(a) * 290).toFixed(1)}" r="1.8" fill="#ece3cb" stroke="none" opacity=".5"/>`).join('')
+  g += [[0, -150, 9], [232, 0, 6], [-330, 0, 5], [0, 330, 7], [-232, -150, 4], [460, 0, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ece3cb" stroke="none" opacity=".85"/>`).join('')
+  return g + '</g>'
+}
+function bg(opts) {
+  const s = `<svg class="bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${chart(opts)}</svg>`
+  return add(s)
+}
+// a faint survey grid, like the arena's
+function grid(opacity = 0.05) {
+  add(`<div style="position:absolute;inset:0;opacity:${opacity};background-image:linear-gradient(#ece3cb 1px,transparent 1px),linear-gradient(90deg,#ece3cb 1px,transparent 1px);background-size:48px 48px"></div>`)
+}
+// the player: a crescent in gold with the hitbox sun (the same path as the game)
+const CRESCENT = 'M-22 -26A34 34 0 1 0 22 -26A24 24 0 0 1 -22 -26Z'
+const crescent = (size, color = '#d6b26c') => `<svg width="${size}" height="${size}" viewBox="-44 -44 88 88"><path d="${CRESCENT}" transform="translate(0 6)" fill="none" stroke="${color}" stroke-width="3.4" stroke-linejoin="round"/><circle cx="0" cy="12" r="3.6" fill="#ece3cb"/><circle cx="0" cy="12" r="9" fill="none" stroke="#ece3cb" stroke-opacity=".4" stroke-width="1.2"/></svg>`
+
+/* ---- the game inside a frame ---- */
+function gameFrame(src, x, y, w, h, crop) {
+  const f = add(`<div class="frame"></div>`, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' })
+  const img = new Image()
+  img.src = src
+  if (crop) Object.assign(img.style, { width: crop.iw + 'px', height: crop.ih + 'px', left: -crop.x + 'px', top: -crop.y + 'px' })
+  else Object.assign(img.style, { width: '100%', height: '100%', left: 0, top: 0 })
+  f.appendChild(img)
+  ;['t1', 't2', 't3', 't4'].forEach((c, i) => { const t = $(`<i class="tick ${c}"></i>`); Object.assign(t.style, { [i < 2 ? 'top' : 'bottom']: '-6px', [i % 2 ? 'right' : 'left']: '-6px' }); f.appendChild(t) })
+  return { frame: f, img }
+}
+
+/* ---- the screenshots: the game beside a headline (as Delphi's) ---- */
+const SHOTS = {
+  'shot-title': { raw: '01_title.png', eyebrow: 'Enemies’ Sepulchre', head: 'A boss rush built from <em>equations.</em>', body: 'Every boss is generated from a seed, checked for fairness before you meet it, and leaves you one of its traits when it falls.' },
+  'shot-aim': { raw: '02_difficulty.png', eyebrow: 'Two ways to aim', head: 'Face the boss, or <em>aim your own.</em>', body: 'Normal turns you toward the boss and leaves you the dodging. Hard hands you the mouse.' },
+  'shot-intro': { raw: '03_intro.png', eyebrow: 'A new boss every time', head: 'Every boss is an <em>equation.</em>', body: 'Rose curves, Lissajous figures, snowflakes and dragons: each attack is a formula wound into muzzles, flight paths and rhythms.' },
+  'shot-dense': { raw: '04_dense.png', eyebrow: 'Dense, and readable', head: 'Dodge a pattern <em>drawn by equations.</em>', body: 'Bullets, beams and melee shapes all come from curves you can read in the boss’s dossier, and the game has proved a way through.' },
+  'shot-spots': { fromClip: ['weak', 0.4], eyebrow: 'Weak spots', head: 'Shoot the <em>orbiting stars.</em>', body: 'Small bodies circle every boss on a curve of their own. Break one and the trait loses a chunk at once, or ignore them and shoot the body.' },
+  'shot-fury': { raw: '06_fury.png', eyebrow: 'Fury', head: 'Only melee is left. <em>It hunts you.</em>', body: 'The last trait runs at up to two and a half times the tempo, and the boss walks straight for you.' },
+  'shot-purified': { raw: '07_purified.png', eyebrow: 'Purified', head: 'A few hits <em>finish it.</em>', body: 'With no trait left nothing attacks. The gold ring shrinks with every hit that lands.' },
+  'shot-inherit': { raw: '09_boss_down.png', eyebrow: 'Inherit', head: 'Every win leaves you <em>a trait.</em>', body: 'A muzzle, a flight law, a rhythm, a shot or a melee shape merges into your gun. It is also a life.' },
+  'shot-shapes': { fromClips: [['dense', 0], ['intro2', 2.2], ['intro3', 2.2]], eyebrow: 'Never the same boss twice', head: 'Three bosses, <em>three shapes.</em>', body: 'Each one has its own silhouette, orbit, colours and music, all derived from its seed.' },
+  'shot-summary': { raw: '11_run.png', eyebrow: 'Your run', head: 'Every win <em>stays with you.</em>', body: 'Score and bosses fallen count up in the corner, and every trait you inherit is yours for the rest of the run.' },
+}
+// a frame of the footage (the 1280x900 window) cropped to the stage, as the trailer shows it
+let CLIPS = null
+async function clipFrame(name, rel, x, y, w, h) {
+  if (!CLIPS) CLIPS = await (await fetch('../raw/clip.json')).json()
+  const c = CLIPS.clips[name]
+  const t = Math.min(c.duration, Math.max(0, c.cue + rel))
+  let f = c.frames[0]
+  for (const q of c.frames) if (q.t <= t) f = q
+  const st = CLIPS.stage
+  const k = h / st.h
+  return gameFrame('../raw/clip/' + f.file, x, y, w, h, { x: st.x * k, y: st.y * k, iw: CLIPS.window.w * k, ih: CLIPS.window.h * k })
+}
+async function shot(name) {
+  const s = SHOTS[name]
+  bg({ cx: s.wide ? 1500 : 1330, cy: 560, scale: 1.05, opacity: 0.6 })
+  grid(0.035)
+  let tx, tw
+  if (s.wide) {
+    // the whole window (three columns), landscape
+    gameFrame('../raw/' + s.raw, 70, 120, 1100, 774, null)
+    tx = 1230; tw = 620
+    add(`<div class="eyebrow abs">${s.eyebrow}</div>`, { left: tx + 'px', top: '300px' })
+    add(`<div class="head abs" style="font-size:64px">${s.head}</div>`, { left: tx + 'px', top: '352px', width: tw + 'px' })
+    add(`<div class="rule abs"></div>`, { left: tx + 'px', top: '600px', width: '240px' })
+    add(`<div class="body abs" style="font-size:30px">${s.body}</div>`, { left: tx + 'px', top: '632px', width: tw + 'px' })
+    add(`<div class="brand abs">FALLEN</div>`, { left: tx + 'px', top: '910px' })
+    return
+  }
+  if (s.fromClips) {
+    // three bosses side by side
+    const fh = 600, fw = Math.round((fh * 9) / 16)
+    for (const [i, [c, rel]] of s.fromClips.entries()) await clipFrame(c, rel, 70 + i * (fw + 26), 240, fw, fh)
+    tx = 1170; tw = 680
+    add(`<div class="eyebrow abs">${s.eyebrow}</div>`, { left: tx + 'px', top: '300px' })
+    add(`<div class="head abs" style="font-size:76px">${s.head}</div>`, { left: tx + 'px', top: '352px', width: tw + 'px' })
+    add(`<div class="rule abs"></div>`, { left: tx + 'px', top: '590px', width: '240px' })
+    add(`<div class="body abs" style="font-size:32px">${s.body}</div>`, { left: tx + 'px', top: '628px', width: tw + 'px' })
+    add(`<div class="brand abs">FALLEN</div>`, { left: tx + 'px', top: '910px' })
+    return
+  }
+  // the stage, 9:16, 1080 tall at the left (as Delphi's phone)
+  const fh = 960, fw = Math.round((fh * 9) / 16)
+  if (s.fromClip) await clipFrame(s.fromClip[0], s.fromClip[1], 250, 60, fw, fh)
+  else gameFrame('../raw/' + s.raw, 250, 60, fw, fh, null)
+  tx = 940; tw = 880
+  add(`<div class="eyebrow abs">${s.eyebrow}</div>`, { left: tx + 'px', top: '300px' })
+  add(`<div class="head abs">${s.head}</div>`, { left: tx + 'px', top: '352px', width: tw + 'px' })
+  add(`<div class="rule abs"></div>`, { left: tx + 'px', top: '600px', width: '240px' })
+  add(`<div class="body abs">${s.body}</div>`, { left: tx + 'px', top: '640px', width: tw + 'px' })
+  add(`<div class="brand abs">FALLEN</div>`, { left: tx + 'px', top: '910px' })
+}
+
+/* ---- the cover (630x500 at 2x), banner and icon ---- */
+function cover() {
+  bg({ cx: W / 2, cy: H * 0.44, scale: H / 1000 * 0.95, opacity: 0.8 })
+  grid(0.04)
+  const u = H / 500
+  add(`<div class="abs" style="left:0;right:0;top:${60 * u}px;display:flex;justify-content:center">${crescent(110 * u)}</div>`)
+  add(`<div class="title abs" style="left:0;right:0;top:${162 * u}px;font-size:${92 * u}px;letter-spacing:.3em;padding-left:.3em;line-height:1">FALLEN</div>`)
+  add(`<div class="sub abs" style="left:0;right:0;top:${290 * u}px;font-size:${19 * u}px">Enemies’ Sepulchre</div>`)
+  add(`<div class="tag abs" style="left:0;right:0;top:${338 * u}px;font-size:${36 * u}px">A boss rush built from <em>equations.</em></div>`)
+  add(`<div class="chips abs" style="left:0;right:0;top:${408 * u}px;transform:scale(${u / 2});transform-origin:50% 0"><span class="chip">Sever</span><span class="chip">Purify</span><span class="chip">Inherit</span></div>`)
+}
+function banner() {
+  bg({ cx: W / 2, cy: H * 0.5, scale: 0.9, opacity: 0.7 })
+  grid(0.035)
+  add(`<div class="abs" style="left:480px;top:150px">${crescent(190)}</div>`)
+  add(`<div class="title abs" style="left:740px;top:112px;font-size:190px;letter-spacing:.3em;text-align:left;line-height:1">FALLEN</div>`)
+  add(`<div class="sub abs" style="left:744px;top:352px;font-size:30px;text-align:left">Enemies’ Sepulchre</div>`)
+}
+function icon() {
+  add(`<div style="position:absolute;inset:0;background:#0b1424"></div>`)
+  bg({ cx: W / 2, cy: H / 2, scale: 0.5, opacity: 0.7 })
+  add(`<div class="abs" style="left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center">${crescent(380)}</div>`)
+}
+
+/* ---- the trailer: about 30 s. Full-height gameplay, with the words on short cards between the clips ---- */
+let CLIP = null
+const TL = [
+  { card: 'Every boss is an <em>equation.</em>', sub: 'checked for fairness before you meet it', len: 1.0 },
+  { clip: 'intro1', from: -0.7, len: 3.2 },
+  { card: 'Dodge a pattern <em>drawn by equations.</em>', len: 1.0 },
+  { clip: 'dense', from: -2.5, len: 3.6 },
+  { card: 'Break the <em>orbiting stars.</em>', len: 1.0 },
+  { clip: 'weak', from: -0.4, len: 2.9 },
+  { card: '<span style="color:#d03a32;letter-spacing:.28em">Fury.</span> Then <span style="color:#d6b26c;letter-spacing:.28em">purified.</span>', len: 1.0 },
+  { clip: 'fury', from: -0.4, len: 2.4 },
+  { clip: 'purified', from: -0.2, len: 1.6 },
+  { card: 'Every win leaves you <em>a trait.</em>', len: 1.0 },
+  { clip: 'boss_down1', from: -0.8, len: 3.0 },
+  { card: 'Never the <em>same boss twice.</em>', len: 1.0 },
+  { clip: 'intro2', from: 0.0, len: 1.8 },
+  { clip: 'intro3', from: 0.0, len: 1.8 },
+]
+const HEAD = 1.8, TAIL = 2.0
+let SEGS = []
+function pickFrame(c, t) {
+  const fr = c.frames
+  let lo = 0, hi = fr.length - 1
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (fr[m].t <= t) lo = m; else hi = m - 1 }
+  return fr[lo]
+}
+let TR = null
+async function trailerSetup() {
+  CLIP = await (await fetch('../raw/clip.json')).json()
+  let t = HEAD
+  SEGS = TL.filter((p) => !p.clip || CLIP.clips[p.clip]).map((p) => { const seg = { ...p, a: t, b: t + p.len }; t += p.len; return seg })
+  window.__TOTAL = t + TAIL
+  bg({ cx: W / 2, cy: H / 2, scale: 1.2, opacity: 0.55 })
+  grid(0.035)
+  const s = CLIP.stage
+  const fh = H, fw = Math.round((fh * 9) / 16) // the stage fills the height of the frame
+  const k = fh / s.h
+  const g = gameFrame('', Math.round((W - fw) / 2), 0, fw, fh, { x: s.x * k, y: s.y * k, iw: CLIP.window.w * k, ih: CLIP.window.h * k })
+  g.frame.style.border = 'none'
+  for (const tk of g.frame.querySelectorAll('.tick')) tk.remove()
+  TR = { img: g.img, frame: g.frame }
+  const card = (css, html) => add(`<div class="abs" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;${css}">${html}</div>`)
+  TR.title = card('background:radial-gradient(ellipse at 50% 38%, #14233e 0%, #0b1424 72%)', `${crescent(150)}<div class="title" style="font-size:150px;letter-spacing:.34em;padding-left:.34em;line-height:1">FALLEN</div><div class="sub" style="font-size:28px">Enemies’ Sepulchre</div><div class="tag" style="font-size:46px">A boss rush built from <em>equations.</em></div>`)
+  TR.card = card('background:#0b1424', `<div class="eyebrow">Enemies’ Sepulchre</div><div class="head" style="font-size:104px;max-width:1500px"></div><div class="body" style="font-size:36px"></div>`)
+}
+window.render = async (t) => {
+  if (scene !== 'trailer') return
+  if (!TR) await trailerSetup()
+  const end = SEGS.length ? SEGS[SEGS.length - 1].b : HEAD
+  const seg = SEGS.find((c) => t >= c.a && t < c.b)
+  const fade = (x, a, b, d = 0.18) => Math.max(0, Math.min(1, (x - a) / d, (b - x) / d))
+  TR.title.style.opacity = t < HEAD ? Math.min(1, (HEAD - t) / 0.4 + (t < 0.1 ? 1 : 0)) : t >= end ? Math.min(1, (t - end) / 0.4) : 0
+  TR.title.style.visibility = TR.title.style.opacity > 0 ? 'visible' : 'hidden'
+  const isClip = !!(seg && seg.clip)
+  TR.frame.style.visibility = isClip ? 'visible' : 'hidden'
+  const isCard = !!(seg && seg.card)
+  TR.card.style.visibility = isCard ? 'visible' : 'hidden'
+  if (isCard) {
+    TR.card.querySelector('.head').innerHTML = seg.card
+    TR.card.querySelector('.body').textContent = seg.sub || ''
+    TR.card.style.opacity = fade(t, seg.a, seg.b)
+    return
+  }
+  if (!isClip) return
+  const c = CLIP.clips[seg.clip]
+  const f = pickFrame(c, Math.min(c.duration, Math.max(0, c.cue + seg.from + (t - seg.a))))
+  await new Promise((res) => { TR.img.onload = res; TR.img.onerror = res; TR.img.src = '../raw/clip/' + f.file })
+  TR.frame.style.opacity = fade(t, seg.a, seg.b, 0.12)
+}
+
+const SCENES = { cover, banner, icon }
+if (SCENES[scene]) SCENES[scene]()
+else if (SHOTS[scene]) { shot(scene).then(() => { window.__READY = true }); }
+if (!SHOTS[scene]) window.__READY = true
+</script>
+</body>
+</html>

@@ -53,3 +53,21 @@ Severity: **blocker** (could not proceed from the docs), **major** (wrong or mis
 - Rule achievements unlocked from ordinary `track()` events within seconds, credited to a guest, with no server code.
 - Consent API (`needsPrompt`, `grant/deny/withdraw`, events held until a choice) was easy to wire to a small banner.
 - `mockTransport`-tested docs: every runnable example was accurate.
+
+
+---
+
+# Update 2026-12-23: moving to `@danboru/web-sdk` 0.8.0
+
+Sources: npm `@danboru/web-sdk` 0.8.0 (its `README.md`, `src/accounts.d.ts`, `src/accounts.js`, `src/transports.js`), the `install-danboru` skill. Fallen's hand-written Supabase sign-in was replaced by `createAccounts`.
+
+23. **major. Feedback item 5 is solved, but only in the code.** 0.7.0 added `@danboru/web-sdk/accounts` and it is exactly what the first integration lacked. The npm README mentions it in one example and says the docs "live outside this folder", so the typed `accounts.d.ts` and `accounts.js` were the real documentation. *Did:* read both.
+24. **minor. `setLogin` needs a UUID** (`/^[0-9a-f-]{36}$/`) and otherwise warns and does nothing, which silently stops events being credited. A test double with an id such as `"login-1"` fails this way without an error. Said nowhere outside `danboru.js`.
+25. **minor. `fetchTransport` reads responses with `res.json()`**, while `createAccounts` reads `res.text()`. A fake `fetch` for tests has to provide both (and `headers.get`); the docs give no example of a fake server.
+26. **minor. `createAccounts({ client })` must be created after `Danboru.init`** for a restored session to call `setLogin`/`identify` at once (it does so while being constructed). Creating it first is not an error, it just credits nothing until the next sign-in. The d.ts does not say.
+27. **minor. A restored session fires no `onChange`.** The comment on `handleRedirect` says so, but a game that only listens to `onChange` shows a signed-out panel on every reload. *Did:* read `accounts.current()` after `handleRedirect()`.
+28. **minor. No way to know the page is a frame.** Magic-link and provider sign-in leave the page and need to come back to it; inside the itch.io frame they cannot. `methods()` reports what the server has on, not what the page can use. *Did:* the game offers only guest sign-in when `window.top !== window.self`.
+29. **minor. The CLI is on npm now** (0.8.0, `npx danboru`), so the "run it from a clone" workaround in the skill's status page is out of date; `--strict` validate and `--dry-run` both worked with it unchanged.
+30. **minor. `npm install-scripts` warning for `fsevents`** is printed on every install (a Vite dependency, nothing to do with the SDK); noted only because it looks like a problem in a fresh integration.
+
+Worked well: `createAccounts` removed about 60 lines of sign-in code and the `supabase-js` dependency; the `link_game` → `get_my_account` → `setLogin` + `identify` order is now the SDK's concern; `methods()` made the sign-in panel honest about what the server offers; `mockTransport`-free testing against a fake `fetch` was straightforward once the response shape was known.

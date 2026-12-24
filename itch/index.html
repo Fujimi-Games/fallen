@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fallen itch.io Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b1424; --surface: #121f38; --surface2: #182848;
+    --line: rgba(214,178,108,.24); --gilt: #d6b26c; --gold: #d6b26c;
+    --text: #ece3cb; --text-2: rgba(236,227,203,.66);
+    --serif: "Cormorant Garamond", Georgia, serif; --mono: "DM Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--serif); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 96px; }
+  header { padding: 56px 0 28px; }
+  .eyebrow { font: 600 13px/1 var(--serif); letter-spacing: .38em; text-transform: uppercase; color: var(--gilt); }
+  h1 { font: 600 clamp(40px, 8vw, 64px)/1.05 var(--serif); margin: 14px 0 8px; }
+  h2 { font: 600 30px/1.2 var(--serif); margin: 56px 0 6px; }
+  h2 + p { margin-top: 0; }
+  p, li { color: var(--text-2); }
+  strong, code { color: var(--text); }
+  code { font: 13px var(--mono); background: var(--surface2); padding: 1px 6px; border-radius: 3px; }
+  a { color: var(--gold); }
+  .banner { display: block; width: 100%; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 600 12px/1.4 var(--serif); letter-spacing: .2em; text-transform: uppercase; color: var(--gilt); }
+  td:first-child { color: var(--text); white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+  .grid figure { margin: 0; border: 1px solid var(--line); overflow: hidden; background: var(--surface); }
+  .grid img { display: block; width: 100%; height: auto; }
+  .grid figcaption { padding: 8px 12px; font-size: 14px; color: var(--text-2); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+  .sw { border: 1px solid var(--line); overflow: hidden; background: var(--surface); font-size: 14px; }
+  .sw i { display: block; height: 56px; }
+  .sw div { padding: 8px 12px; } .sw b { display: block; color: var(--text); font-weight: 600; }
+  ol li { margin-bottom: 8px; }
+  video { width: 100%; border: 1px solid var(--line); background: #000; }
+  .note { border-left: 2px solid var(--gilt); padding: 4px 0 4px 16px; margin: 18px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">fujimi-studio.itch.io/fallen</div>
+    <h1>Fallen itch.io kit</h1>
+    <p>Everything needed to fill the Fallen store page: the HTML5 build, art, screenshots, trailer, page copy and theme values. Same layout as the Delphi kit.</p>
+  </header>
+
+  <img class="banner" src="cover/fallen-banner-1920x540.png" alt="Fallen banner" />
+
+  <h2>Files and where they go</h2>
+  <p>Paths are relative to this folder.</p>
+  <div class="scroll"><table>
+    <tr><th>File</th><th>itch.io field</th><th>Notes</th></tr>
+    <tr><td><a href="fallen-html5.zip">fallen-html5.zip</a></td><td>Uploads → Upload files (kind: HTML, "This file will be played in the browser")</td><td>The game, built for a sub-folder. <code>index.html</code> is at the root of the zip and every path is relative, so it runs from itch.io's frame. Production Danboru keys (public values).</td></tr>
+    <tr><td><a href="cover/fallen-cover-630x500@2x.png">cover/fallen-cover-630x500@2x.png</a></td><td>Edit game → Cover image</td><td>1260 × 1000, the 630 × 500 ratio itch asks for at 2×.</td></tr>
+    <tr><td><a href="cover/fallen-banner-1920x540.png">cover/fallen-banner-1920x540.png</a></td><td>Edit theme → Banner</td><td>Header image above the page. Set banner alignment to center.</td></tr>
+    <tr><td><a href="screenshots/">screenshots/01–10 *.png</a></td><td>Edit game → Screenshots</td><td>1920 × 1080, each showing something different: title, aim choice, boss intro, a dense fight, weak spots, Fury, Purified, an inherited trait, three boss shapes, the run's score. Only the game's play area is shown, never the side panels. Upload in number order.</td></tr>
+    <tr><td><a href="screenshots/11-fight-loop.gif">screenshots/11-fight-loop.gif</a></td><td>Screenshots (or devlog)</td><td>Short animated loop of a real fight, 800 px wide.</td></tr>
+    <tr><td><a href="video/fallen-trailer-1080p.mp4">video/fallen-trailer-1080p.mp4</a></td><td>Gameplay video or trailer</td><td>About 30 s, 1080p30 H.264. Full-height gameplay with short text cards between the clips. The soundtrack is built from harmonics of one fundamental, like the game's menu music. itch.io only takes a YouTube or Vimeo link here, so upload it there first.</td></tr>
+    <tr><td><a href="cover/fallen-icon-512.png">cover/fallen-icon-512.png</a></td><td>Theme background or socials</td><td>512 × 512 crescent mark (the player's ship).</td></tr>
+    <tr><td><a href="html/description.html">html/description.html</a></td><td>Edit game → Description (HTML mode)</td><td>Uses only tags itch.io keeps.</td></tr>
+  </table></div>
+
+  <h2>Trailer</h2>
+  <video controls preload="metadata" poster="video/thumb.jpg" src="video/fallen-trailer-1080p.mp4"></video>
+
+  <h2>Screenshots</h2>
+  <div class="grid">
+    <figure><img src="screenshots/01-title.png" alt="" loading="lazy"><figcaption>01 Title</figcaption></figure>
+    <figure><img src="screenshots/02-aim.png" alt="" loading="lazy"><figcaption>02 Normal or Hard</figcaption></figure>
+    <figure><img src="screenshots/03-intro.png" alt="" loading="lazy"><figcaption>03 Boss intro</figcaption></figure>
+    <figure><img src="screenshots/04-dense.png" alt="" loading="lazy"><figcaption>04 Dense fight</figcaption></figure>
+    <figure><img src="screenshots/05-spots.png" alt="" loading="lazy"><figcaption>05 Weak spots</figcaption></figure>
+    <figure><img src="screenshots/06-fury.png" alt="" loading="lazy"><figcaption>06 Fury</figcaption></figure>
+    <figure><img src="screenshots/07-purified.png" alt="" loading="lazy"><figcaption>07 Purified</figcaption></figure>
+    <figure><img src="screenshots/08-inherit.png" alt="" loading="lazy"><figcaption>08 Inherit</figcaption></figure>
+    <figure><img src="screenshots/09-shapes.png" alt="" loading="lazy"><figcaption>09 Three bosses</figcaption></figure>
+    <figure><img src="screenshots/10-summary.png" alt="" loading="lazy"><figcaption>10 Run score</figcaption></figure>
+    <figure><img src="screenshots/11-fight-loop.gif" alt="" loading="lazy"><figcaption>11 Animated loop</figcaption></figure>
+  </div>
+
+  <h2>Page theme</h2>
+  <p>Edit theme on the itch.io page and enter these to match the game.</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:#0b1424"></i><div><b>BG color</b>#0b1424</div></div>
+    <div class="sw"><i style="background:#121f38"></i><div><b>BG 2 (page)</b>#121f38</div></div>
+    <div class="sw"><i style="background:#ece3cb"></i><div><b>Text</b>#ece3cb</div></div>
+    <div class="sw"><i style="background:#d6b26c"></i><div><b>Link</b>#d6b26c</div></div>
+    <div class="sw"><i style="background:#d6b26c"></i><div><b>Button</b>#d6b26c</div></div>
+  </div>
+  <p>Fonts: header font <strong>Cormorant Garamond</strong> (or the closest serif itch offers), body font the same serif or the default. Red for Fury is <code>#d03a32</code>; it belongs to the game, not the page.</p>
+
+  <h2>Page settings</h2>
+  <div class="scroll"><table>
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td>Title</td><td>Fallen</td></tr>
+    <tr><td>Short description</td><td>A boss rush built from equations. Beat a boss, inherit one of its traits.</td></tr>
+    <tr><td>Classification</td><td>Games</td></tr>
+    <tr><td>Genre</td><td>Shooter</td></tr>
+    <tr><td>Tags</td><td>bullet-hell, boss-rush, roguelite, procedural-generation, shoot-em-up, mathematics, singleplayer, 2d, difficult, atmospheric</td></tr>
+    <tr><td>Pricing</td><td>No payments (free). <em>Owner's choice: the game has no shop, so nothing else is implied.</em></td></tr>
+    <tr><td>Platforms</td><td>HTML5 / web. Leave "Mobile friendly" unticked: it needs a keyboard.</td></tr>
+    <tr><td>Embed options</td><td>Viewport 1280 × 900, fullscreen button on, "Click to launch in fullscreen" off. The game's three columns (dossier, stage, record) need that width.</td></tr>
+    <tr><td>Community</td><td>Comments on (itch default).</td></tr>
+  </table></div>
+
+  <h2>Before publishing</h2>
+  <ol>
+    <li>Create the page (itch.io → Create new project, kind <strong>HTML</strong>, URL <code>fujimi-studio.itch.io/fallen</code>), keep it <strong>Draft</strong> or Restricted, and upload <code>fallen-html5.zip</code> with "played in the browser" ticked.</li>
+    <li>Play it inside the itch.io frame: the menu music starts after the first click, sign-in offers only <strong>Play as guest</strong> there (emailed links and Discord sign-in leave the page and cannot return to the frame; they work on the Fujimi site).</li>
+    <li>Upload the trailer to YouTube or Vimeo, then paste the link into Gameplay video or trailer.</li>
+    <li>Consent wording: approved by the owner (2026-12-24), already in this build.</li>
+    <li>Pick the price. This kit assumes free.</li>
+    <li>Set the page to Public in Edit game → Visibility &amp; access. Until then <code>fujimi-studio.itch.io/fallen</code> returns 404.</li>
+    <li><strong>Then</strong> publish the Danboru store page with the link: <code>FALLEN_ITCH_PUBLIC=1</code> and the production app key (see <code>docs/DANBORU.md</code>). Without that variable the manifest carries no link, so nothing points at a page that does not exist.</li>
+  </ol>
+  <p class="note">All footage is real play: a production build of the game (no dev handles, no debug panels, no Danboru values) played in headless Chrome by keyboard and mouse events only. The player can be hit and can fall; no boss is weakened and nothing is forced from outside. A bot (<code>src/bot.mjs</code>) decides which keys to hold from what is on screen; the script only watches the game's state to know when to take a picture. The earlier set, filmed with the player made invulnerable and the boss damaged from outside, was deleted on 2026-12-23. Bosses (and an inherited swing) that use a hooked-square curve (Hilbert, Heighway dragon, Lévy C) are played but never filmed: see docs/DANBORU.md, "Public media".</p>
+
+  <p class="note">Rebuild the game: <code>npx vite build --base=./ --outDir itch/build &amp;&amp; (cd itch/build &amp;&amp; zip -qr ../fallen-html5.zip .)</code>. Re-film and re-render: <code>npx vite build --mode capture --base=./ --outDir itch/capture-build</code>, then <code>node itch/src/capture.mjs</code>, <code>node itch/src/render.mjs stills</code>, <code>node itch/src/render.mjs trailer</code> and <code>sh itch/src/encode.sh</code> (uses installed Google Chrome and ffmpeg). Tune or test the bot without a browser: <code>node itch/src/botsim.mjs</code>.</p>
+</div>
+</body>
+</html>

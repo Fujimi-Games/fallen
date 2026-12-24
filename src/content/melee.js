@@ -328,17 +328,22 @@ export const MELEE = {
 }
 
 // Any curve of the shared library as a spinning wire: a chain of overlapping hit
-// circles traced along the curve (fractals included), at most ~120 links.
+// circles traced along the curve (fractals included), at most ~120 links (260 for Hilbert).
 function wireOf(key) {
   const C = CURVES[key]
-  const chainN = (p) => Math.max(24, Math.min(120, Math.ceil((curveLength(key, p.cp) * p.R * 1.15) / 13)))
+  // Hilbert and the dragon are right-angle fractals whose coarse orders read as hooked crosses (swastika-like)
+  // at thumbnail size, so as melee wires they are drawn at a fine order: a thin pen, and enough links to follow every corner
+  const fine = key === 'hilbert' || key === 'dragon'
+  const cap = fine ? 260 : 120
+  const chainN = (p) => Math.max(24, Math.min(cap, Math.ceil((curveLength(key, p.cp) * p.R * 1.15) / (fine ? 6 : 13))))
   return {
     name: C.name,
     make: (r, c = { tip: 210, ang: 1 }) => {
       const R = rng(r, 85, 105)
       const cp = C.make(r)
+      if (key === 'dragon') cp.iter = 8 // melee only: the ranged spawner keeps its own folds
       const sym = C.fractal ? 1 : pickOf(r, [1, 1, 2])
-      return { key, cp, R, hit: C.fractal ? 9 : 8.5, sym, mirror: r() < 0.5, beat: C.beat(cp) * sym, ...moveParams(r, R, c.tip * 0.95) }
+      return { key, cp, R, hit: fine ? 3.5 : C.fractal ? 9 : 8.5, sym, mirror: r() < 0.5, beat: C.beat(cp) * sym, ...moveParams(r, R, c.tip * 0.95) }
     },
     tex: (p) => `${C.tex(p.cp)} · ${Math.round(p.R)}px${p.sym > 1 ? ` · ×${p.sym}` : ''} · ${lawText(p)}`,
     shapes(p, o, out) {
